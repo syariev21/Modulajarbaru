@@ -1,0 +1,8 @@
+{
+  "name": "ModulKilat AI",
+  "description": "Generator Administrasi & Modul Ajar Kurikulum Merdeka berbasis AI (BYOK) yang berjalan 100% di sisi klien dengan dukungan PWA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
