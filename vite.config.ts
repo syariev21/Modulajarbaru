@@ -7,6 +7,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -15,14 +16,14 @@ export default defineConfig(() => {
         manifestFilename: 'manifest.json',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: './',
           name: 'ModulKilat AI — Generator Administrasi Kurikulum Merdeka',
           short_name: 'ModulKilat',
           description: 'Generator Modul Ajar, Soal & Rubrik KKTP, LKPD, dan Deskripsi Rapor Kurikulum Merdeka berbasis AI (BYOK).',
           theme_color: '#4F46E5',
           background_color: '#F8FAFC',
           display: 'standalone',
-          start_url: '/',
+          start_url: './',
           scope: '/',
           lang: 'id',
           icons: [
