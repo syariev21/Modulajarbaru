@@ -36,7 +36,7 @@ export const DEFAULT_PROFILE: TeacherProfile = {
 export const DEFAULT_AI_SETTINGS: AISettings = {
   provider: 'gemini',
   geminiApiKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
   groqApiKey: '',
   groqModel: 'llama-3.3-70b-versatile',
 };

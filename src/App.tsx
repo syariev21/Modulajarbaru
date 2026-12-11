@@ -293,20 +293,21 @@ export default function App() {
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
           {/* Top Bar */}
-          <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+          <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3.5 backdrop-blur-sm sm:gap-4 sm:px-8">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white md:hidden">
                 <Zap className="h-4 w-4" />
               </div>
               <div className="min-w-0">
                 <h1 className="truncate font-display text-sm font-bold text-slate-900 sm:text-base">
-                  <span className="md:hidden">ModulKilat AI · </span>
-                  {currentNav?.label}
+                  <span className="sm:hidden">ModulKilat AI</span>
+                  <span className="hidden sm:inline md:hidden">ModulKilat AI · {currentNav?.label}</span>
+                  <span className="hidden md:inline">{currentNav?.label}</span>
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               <div className="md:hidden">
                 <PWAInstallButton compact />
               </div>
@@ -315,10 +316,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSection(license.isAdmin ? 'admin' : 'license')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-xs sm:hover:bg-transparent sm:hover:text-emerald-800 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Award className="h-4 w-4 text-emerald-600" />
-                  <span>{license.isAdmin ? 'Super Admin · PRO' : 'Lisensi PRO Aktif'}</span>
+                  <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-600 shrink-0" />
+                  <span className="sm:hidden">{license.isAdmin ? 'Admin' : 'PRO'}</span>
+                  <span className="hidden sm:inline">
+                    {license.isAdmin ? 'Super Admin · PRO' : 'Lisensi PRO Aktif'}
+                  </span>
                 </button>
               ) : (
                 <button
@@ -330,10 +334,13 @@ export default function App() {
                         'Aktifkan versi PRO untuk menikmati generate dokumen tanpa batas, ekspor Word (.doc), dan Deskripsi Rapor Batch.',
                     })
                   }
-                  className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-100 sm:gap-2 sm:px-3 sm:text-xs whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Lock className="h-3.5 w-3.5 text-amber-700" />
-                  <span className="tabular-nums">
+                  <Lock className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-700 shrink-0" />
+                  <span className="tabular-nums sm:hidden">
+                    Trial: {remainingTrial}/{license.trialLimit}
+                  </span>
+                  <span className="hidden tabular-nums sm:inline">
                     Mode Trial: Sisa {remainingTrial}/{license.trialLimit} Dokumen
                   </span>
                 </button>

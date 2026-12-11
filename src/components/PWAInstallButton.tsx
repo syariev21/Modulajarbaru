@@ -19,12 +19,19 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({compact = fal
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 font-medium text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 whitespace-nowrap shrink-0 cursor-pointer ${
-          compact ? 'px-3 py-1.5 text-xs' : 'w-full px-4 py-2.5 text-sm'
+        className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 font-medium text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 whitespace-nowrap shrink-0 cursor-pointer ${
+          compact ? 'px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs' : 'w-full px-4 py-2.5 text-sm'
         }`}
       >
-        <Download className="h-4 w-4 shrink-0" />
-        <span>Install Aplikasi</span>
+        <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+        {compact ? (
+          <>
+            <span className="sm:hidden">Install</span>
+            <span className="hidden sm:inline">Install Aplikasi</span>
+          </>
+        ) : (
+          <span>Install Aplikasi</span>
+        )}
       </button>
     );
   }
@@ -35,12 +42,19 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({compact = fal
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer ${
-            compact ? 'px-3 py-1.5 text-xs' : 'w-full px-4 py-2.5 text-sm'
+          className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer ${
+            compact ? 'px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs' : 'w-full px-4 py-2.5 text-sm'
           }`}
         >
-          <Smartphone className="h-4 w-4 shrink-0 text-indigo-600" />
-          <span>Install di iPhone</span>
+          <Smartphone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-indigo-600" />
+          {compact ? (
+            <>
+              <span className="sm:hidden">Install</span>
+              <span className="hidden sm:inline">Install di iPhone</span>
+            </>
+          ) : (
+            <span>Install di iPhone</span>
+          )}
         </button>
 
         {showIOSGuide && (

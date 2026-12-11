@@ -33,7 +33,7 @@ function extractJsonString(raw: string): string {
 }
 
 async function callGemini(apiKey: string, model: string, prompt: string, expectJson: boolean): Promise<string> {
-  const cleanModel = model.trim() || 'gemini-2.5-flash';
+  const cleanModel = model.trim() || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
 
   const body: Record<string, unknown> = {

@@ -85,7 +85,7 @@ export const AISettingsView: React.FC<AISettingsViewProps> = ({settings, onSave,
                 <span className="text-xs font-medium text-emerald-700">Gratis &amp; Direkomendasikan</span>
               </div>
               <p className="mt-1.5 text-xs text-slate-600">
-                Model default: <span className="font-mono">gemini-2.5-flash</span>. Sangat cerdas untuk konteks Kurikulum Merdeka dan format JSON terstruktur.
+                Model default: <span className="font-mono">gemini-3.5-flash-lite</span>. Sangat cerdas untuk konteks Kurikulum Merdeka dan format JSON terstruktur.
               </p>
             </button>
 
@@ -161,7 +161,7 @@ export const AISettingsView: React.FC<AISettingsViewProps> = ({settings, onSave,
                   type="text"
                   value={form.geminiModel}
                   onChange={(e) => setForm({...form, geminiModel: e.target.value})}
-                  placeholder="gemini-2.5-flash"
+                  placeholder="gemini-3.5-flash-lite"
                   className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                 />
               </div>
