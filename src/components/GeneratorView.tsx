@@ -21,7 +21,7 @@ import {
   TeacherProfile,
 } from '../types';
 import {generateDocumentWithAI} from '../utils/aiService';
-import {getActiveApiKey} from '../utils/storage';
+import {isAIConfigured} from '../utils/storage';
 import {A4DocumentPreview} from './A4DocumentPreview';
 
 interface GeneratorViewProps {
@@ -126,7 +126,7 @@ export const GeneratorView: React.FC<GeneratorViewProps> = ({
       return;
     }
 
-    if (!getActiveApiKey(aiSettings)) {
+    if (!isAIConfigured(aiSettings)) {
       onRequireApiKey();
       return;
     }

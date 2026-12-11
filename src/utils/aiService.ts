@@ -32,49 +32,32 @@ function extractJsonString(raw: string): string {
   return trimmed;
 }
 
-async function callGemini(apiKey: string, model: string, prompt: string, expectJson: boolean): Promise<string> {
+async function callGemini(model: string, prompt: string, expectJson: boolean): Promise<string> {
   const cleanModel = model.trim() || 'gemini-3.5-flash-lite';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-
-  const body: Record<string, unknown> = {
-    contents: [{role: 'user', parts: [{text: prompt}]}],
-    generationConfig: expectJson
-      ? {
-          temperature: 0.7,
-          responseMimeType: 'application/json',
-        }
-      : {
-          temperature: 0.2,
-          maxOutputTokens: 64,
-        },
-  };
-
-  const response = await fetch(url, {
+  const response = await fetch('/api/gemini/generate', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      model: cleanModel,
+      prompt,
+      expectJson,
+    }),
   });
 
+  const payload = (await response.json().catch(() => ({}))) as {
+    text?: string;
+    error?: string;
+  };
+
   if (!response.ok) {
-    const errPayload = await response.json().catch(() => ({}));
-    const errMsg = (errPayload as {error?: {message?: string}})?.error?.message || response.statusText;
-    if (response.status === 400 || response.status === 401 || response.status === 403) {
-      throw new Error(`API Key Gemini tidak valid atau akses ditolak (${response.status}): ${errMsg}`);
-    }
-    if (response.status === 429) {
-      throw new Error('Kuota sementara Gemini API tercapai (429). Coba tunggu beberapa detik atau periksa kuota Anda.');
-    }
-    throw new Error(`Gagal menghubungi Gemini API (${response.status}): ${errMsg}`);
+    throw new Error(payload.error || `Gagal menghubungi server Gemini AI (${response.status}).`);
   }
 
-  const data = (await response.json()) as {
-    candidates?: {content?: {parts?: {text?: string}[]}}[];
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
+  if (!payload.text) {
     throw new Error('Respons dari Gemini API kosong. Silakan coba ulangi.');
   }
-  return text;
+
+  return payload.text;
 }
 
 async function callGroq(apiKey: string, model: string, prompt: string, expectJson: boolean): Promise<string> {
@@ -131,21 +114,45 @@ async function callGroq(apiKey: string, model: string, prompt: string, expectJso
 }
 
 export async function testAIConnection(settings: AISettings): Promise<ConnectionTestResult> {
-  const key = settings.provider === 'gemini' ? settings.geminiApiKey.trim() : settings.groqApiKey.trim();
-  if (!key) {
-    return {ok: false, message: 'Masukkan API Key terlebih dahulu sebelum menguji koneksi.'};
-  }
   const start = performance.now();
   try {
-    const reply =
-      settings.provider === 'gemini'
-        ? await callGemini(key, settings.geminiModel, 'Balas tepat satu kata: TERHUBUNG', false)
-        : await callGroq(key, settings.groqModel, 'Balas tepat satu kata: TERHUBUNG', false);
+    if (settings.provider === 'gemini') {
+      const response = await fetch('/api/gemini/test', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          model: settings.geminiModel.trim() || 'gemini-3.5-flash-lite',
+        }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        text?: string;
+        error?: string;
+      };
+      if (!response.ok || !payload.ok) {
+        return {
+          ok: false,
+          message: payload.error || 'Gagal terhubung ke server Gemini AI.',
+        };
+      }
+      const latencyMs = Math.round(performance.now() - start);
+      return {
+        ok: true,
+        latencyMs,
+        message: `Koneksi Google Gemini melalui server berhasil (${latencyMs} ms). Respons: "${(payload.text || '').trim().slice(0, 40)}"`,
+      };
+    }
+
+    const key = settings.groqApiKey.trim();
+    if (!key) {
+      return {ok: false, message: 'Masukkan Groq API Key terlebih dahulu sebelum menguji koneksi.'};
+    }
+    const reply = await callGroq(key, settings.groqModel, 'Balas tepat satu kata: TERHUBUNG', false);
     const latencyMs = Math.round(performance.now() - start);
     return {
       ok: true,
       latencyMs,
-      message: `Koneksi ${settings.provider === 'gemini' ? 'Google Gemini' : 'Groq'} berhasil (${latencyMs} ms). Respons: "${reply.trim().slice(0, 40)}"`,
+      message: `Koneksi Groq berhasil (${latencyMs} ms). Respons: "${reply.trim().slice(0, 40)}"`,
     };
   } catch (err) {
     return {
@@ -346,16 +353,18 @@ export async function generateDocumentWithAI(
   profile: TeacherProfile,
   settings: AISettings,
 ): Promise<ModulAjarData | AsesmenData | LkpdData | RaporData> {
-  const apiKey = settings.provider === 'gemini' ? settings.geminiApiKey.trim() : settings.groqApiKey.trim();
-  if (!apiKey) {
-    throw new Error('API Key belum diisi. Silakan lengkapi API Key di menu Pengaturan AI.');
-  }
-
   const prompt = buildPrompt(type, input, profile);
-  const rawText =
-    settings.provider === 'gemini'
-      ? await callGemini(apiKey, settings.geminiModel, prompt, true)
-      : await callGroq(apiKey, settings.groqModel, prompt, true);
+  let rawText: string;
+
+  if (settings.provider === 'gemini') {
+    rawText = await callGemini(settings.geminiModel, prompt, true);
+  } else {
+    const apiKey = settings.groqApiKey.trim();
+    if (!apiKey) {
+      throw new Error('Groq API Key belum diisi. Silakan lengkapi API Key di menu Pengaturan AI.');
+    }
+    rawText = await callGroq(apiKey, settings.groqModel, prompt, true);
+  }
 
   const jsonStr = extractJsonString(rawText);
   try {

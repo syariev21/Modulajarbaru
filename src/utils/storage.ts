@@ -157,5 +157,12 @@ export function validateLicenseCode(rawCode: string): boolean {
 }
 
 export function getActiveApiKey(settings: AISettings): string {
-  return settings.provider === 'gemini' ? settings.geminiApiKey.trim() : settings.groqApiKey.trim();
+  return settings.provider === 'gemini' ? 'server-managed' : settings.groqApiKey.trim();
+}
+
+export function isAIConfigured(settings: AISettings): boolean {
+  if (settings.provider === 'gemini') {
+    return true;
+  }
+  return Boolean(settings.groqApiKey.trim());
 }
